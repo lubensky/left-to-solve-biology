@@ -1,6 +1,6 @@
 # Explicit quaternary edit codes with 374 and 373 words
 
-**E₄(7,3) ≥ 374.** Six Lean proofs and an independent Python check accompany [submission 1193](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1193). The six constructions have minimum distance three and belong to different equivalence classes. The [family verifier](verify_families.py) proves the existence of **24,777,240 labeled codes of size 374 in 516,194 equivalence classes**. The global maximum remains open.
+**E₄(7,3) ≥ 374.** Seven Lean proofs and an independent Python check accompany [submission 1193](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1193). The seven constructions have minimum distance three and belong to different equivalence classes. The [extended count](verify_extension.py) proves the existence of **30,074,328 labeled codes of size 374 in 626,550 equivalence classes**. The global maximum remains open.
 
 This supplement to [submission 1147](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1147) gives **21 machine-checked witnesses** for E₄(7,3) ≥ 373. An independent enumerator verifies **1,735,720 labeled codes in 36,458 equivalence classes** of size 373.
 
@@ -29,6 +29,15 @@ do
 done
 ```
 
+For the larger third family and the seventh witness, run the following in the same directory. The optional [C++20 helper](reduce.cpp) speeds up the 31 vertex exclusion tests. It uses only the standard library. The Python script checks the graph, the count and the class calculation. Without a C++ compiler, use `python3 -I -S -B verify_extension.py`. The pure Python version performs the same exclusions with a separate decision procedure and can take considerably longer.
+
+```sh
+c++ -O3 -std=c++20 reduce.cpp -o reduce
+python3 -I -S -B verify_extension.py --solver ./reduce
+```
+
+The expected last line is `30074328 labeled codes of size 374 in 626550 classes`.
+
 ## The first two constructions with 374 words
 
 [Code374.lean](Code374.lean) contains the explicit code of [the four-for-five exchange](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1193). [Code374b.lean](Code374b.lean) is a second example. Both are closed under reversal. The Python check reads the same data blocks, computes all 69,751 distances for each, and compares all images under uniform alphabet permutations and word reversal. The images give two disjoint sets of 24 codes each.
@@ -37,7 +46,7 @@ Applying the six symmetries described below to both lists gives six distinct cod
 
 ## Two more 374-word witnesses and a larger family
 
-[Code374c.lean](Code374c.lean) and [Code374d.lean](Code374d.lean) supply two further witnesses. They came from separate local GPU runs followed by CPU searches. The GPU produced two 370-word codes. Each contained 367 words in complete symmetry orbits. The CPU released eight of those orbits, allowing unrestricted replacements by individual words. The resulting 374-word codes are in two new classes. The [full verifier](verify_families.py) rechecks all six lists and counts the families below.
+[Code374c.lean](Code374c.lean) and [Code374d.lean](Code374d.lean) supply two further witnesses. They came from separate local GPU runs followed by CPU searches. The GPU produced two 370-word codes. Each contained 367 words in complete symmetry orbits. The CPU released eight of those orbits, allowing unrestricted replacements by individual words. The resulting 374-word codes are in two new classes. The [first family verifier](verify_families.py) checks the first six examples. The [extended verifier](verify_extension.py) includes the seventh and enlarges the third family.
 
 For the discovery runs, the GPU trial identifiers were 1215544459 and 1357487525, respectively. Neither the original search nor its random seeds are needed to check the results.
 
@@ -80,13 +89,27 @@ The intersection of the six H-images of this witness recovers the 370-word core.
 1200013 2200022 3100021 3300033
 ```
 
-Each row is invariant under reversal. The three-cycle on 1, 2 and 3 permutes these rows transitively. The eight core images thus contribute **24 labeled codes in one class**. A union of an image of this core and an image of an earlier core contains at least 634 words. Across all four families the 32 core images have pairwise unions of at least 537 words. This proves disjointness and gives **24,777,240 labeled codes of size 374 in 516,194 classes**. These counts apply to the stated families. The unrestricted maximum remains open.
+Each row is invariant under reversal. The three-cycle on 1, 2 and 3 permutes these rows transitively. The eight core images thus contribute **24 labeled codes in one class**. A union of an image of this core and an image of an earlier core contains at least 634 words. With the 276-word core for the third family the 32 core images have pairwise unions of at least 537 words. This proves disjointness and gives **24,777,240 labeled codes of size 374 in 516,194 classes**. These counts apply to the stated families. The unrestricted maximum remains open.
 
-## Separation for the first two families
+## A seventh witness and a larger third family
 
-The [separation check](verify_separation.py) shows that **any code of size at least 374 outside the first two families omits at least ten words from each of their 22,720,560 completions**. For the 48 completions of the 363-word cores the minimum is at least twelve. In particular these restrictions apply to any hypothetical code of size 375. The separation calculation covers the 363-word and 324-word cores only.
+[Code374g.lean](Code374g.lean) certifies an example in a seventh class. It omits six words of the third family's original 276-word core. Its overlap with the fifth example is at most 348 words under all 48 operations. The two examples differ in at least 26 words on each side.
 
-Here is the argument. Fix one of the two cores K. Call a word outside K free if it is compatible with every word of K. Let F be the set of free words and let a be the largest size of a compatible subset of F. The family check gives |K| + a = 374. Consider any other code meeting or exceeding this size and omitting at most r core words. Use r = 11 for the 363-word core and r = 9 for the 324-word core.
+Starting from that 276-word core, remove the H-orbits of `1121013`, `0001302`, `1020212`, `1101133`, `0123113` and `0132101`. The resulting 240-word core belongs to the fifth and seventh witnesses. There are 466 available words, with 4,557 conflicts between them. To reach 374 we need 134 additional words.
+
+The verifier forces one word at a time and removes it and all its neighbors from the graph for that test. If the remaining graph cannot supply 133 independent vertices, the forced word cannot occur in any completion of size 374 or larger. All earlier exclusions were whole H-orbits, so H still preserves the graph. The entire orbit of the tested word can therefore be discarded. Checking 31 representatives leaves 291 vertices and 822 edges.
+
+The optional C++ checker uses the following reduction. Suppose v and u are adjacent and the neighbors of v other than u form a clique. A maximum independent set avoiding both endpoints contains at most one neighbor of v, so it can exchange that neighbor for v. Thus some maximum set contains exactly one endpoint. Delete both endpoints and their common neighbors, join every remaining neighbor of v to every remaining neighbor of u, and reduce the target by one. Every independent set of this new graph avoids one of the two remaining neighborhoods and can restore the corresponding endpoint. Conversely, removing the chosen endpoint from the original solution gives an independent set in the new graph. The other steps take isolated vertices or leaves, drop a vertex whose closed neighborhood contains that of a neighbor, use clique covers as upper bounds, and branch on inclusion or exclusion.
+
+The remaining graph has a partition into 114 pairs and 21 triples, each a clique. The verifier checks the partition and every clique edge. It then counts independent sets by choosing at most one word from each part. A branch with fewer nonempty parts than required words is impossible. When every remaining part is needed, a part with just one available word forces that choice. With no cross edges, multiplying the factors `1 + size × x` gives the remaining counts. Otherwise the checker skips a part or selects one of its words and deletes all conflicts before recurring.
+
+The [extended count](verify_extension.py) rules out 135 additions and counts exactly **919,218** choices of 134. Reversal and the three-cycle are excluded as for the original third family. With eight images, the enlarged family gives **7,353,744 labeled codes in 153,203 classes**. This includes the earlier 276-word case. The new count replaces that contribution. The 32 core images now have pairwise unions of at least 465 words. The four families together give **30,074,328 codes in 626,550 classes**. These local maxima leave the general question of 375 open.
+
+## Separation for the first, second and fourth families
+
+The [separation check](verify_separation.py) shows that **any code of size at least 374 outside the first two families omits at least ten words from each of their 22,720,560 completions**. For the 48 completions of the 363-word cores the minimum is at least twelve. In particular these restrictions apply to any hypothetical code of size 375. For the fourth family, run `python3 -I -S -B verify_separation.py --fourth` separately. It checks 78,265,943 connected search nodes. Any code of size at least 374 outside that family must omit at least **15** of the 370 core words of each image. This also applies to every possible size-375 code. The third family is outside the scope of these separation checks.
+
+Here is the argument. Fix one of the three cores K. Call a word outside K free if it is compatible with every word of K. Let F be the set of free words and let a be the largest size of a compatible subset of F. The family check gives |K| + a = 374. Consider any other code meeting or exceeding this size and omitting at most r core words. Use r = 11 for the 363-word core, r = 9 for the 324-word core and r = 14 for the 370-word core.
 
 Such a code must use a nonempty set X of words outside K that conflict with K. Write B for their combined neighbors in K and L for their combined neighbors in F. Only candidates with at most r neighbors in K can occur. For a fixed compatible X, keep all words of K outside B and choose the best compatible subset of F outside L. Thus the exact condition for a tie or improvement is
 

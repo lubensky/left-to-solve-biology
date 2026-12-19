@@ -1,4 +1,5 @@
-"""Independently verify separation of the two families of optimal completions."""
+"""Independently verify separation of three families of optimal completions."""
+import argparse
 from collections import defaultdict
 from functools import lru_cache
 from itertools import product
@@ -218,5 +219,19 @@ def verify():
     print("omits at least 12 words of each first core and 10 of each second core.")
 
 
+def verify_fourth():
+    f = witness("Code374f.lean")
+    fourth = frozenset.intersection(*(frozenset(image(w, op) for w in f) for op in GROUP))
+    require(len(fourth) == 370, "fourth core")
+    require(outside(fourth, 14) == (78265943, 0, 0, 0), "fourth search counts")
+    print("Any code of size at least 374 outside the fourth family")
+    print("omits at least 15 words of each fourth core.")
+
+
 if __name__ == "__main__":
-    verify()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fourth", action="store_true", help="check the fourth family separately")
+    if parser.parse_args().fourth:
+        verify_fourth()
+    else:
+        verify()
