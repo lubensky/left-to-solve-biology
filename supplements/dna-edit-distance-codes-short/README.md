@@ -2,7 +2,7 @@
 
 **E₄(7,3) ≥ 374.** Four Lean proofs and an independent Python check accompany [submission 1193](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1193). The four constructions have minimum distance three and belong to different equivalence classes. The [family verifier](verify_families.py) proves the existence of **22,720,560 labeled codes of size 374 in 473,346 equivalence classes**. The global maximum remains open.
 
-This supplement to [submission 1147](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1147) gives **20 machine-checked witnesses** for E₄(7,3) ≥ 373. An independent enumerator verifies **850,984 labeled codes in 18,010 equivalence classes** of size 373.
+This supplement to [submission 1147](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1147) gives **21 machine-checked witnesses** for E₄(7,3) ≥ 373. An independent enumerator verifies **1,735,720 labeled codes in 36,458 equivalence classes** of size 373.
 
 The question asks how many length-seven words over four symbols can be selected so that every two distinct words are at least three edits apart. Each single-character insertion, deletion and substitution costs one. See the [Left to Solve problem](https://lefttosolve.com/biology/p/dna-edit-distance-codes-short) and [Yeung's approach to prescribed symmetries](https://arxiv.org/abs/2609.39081).
 
@@ -13,6 +13,7 @@ From this directory, run the following with standard Python 3.11 or newer and Le
 ```sh
 python3 -I -S -B verify374.py
 python3 -I -S -B verify_families.py
+python3 -I -S -B verify_separation.py
 python3 -I -S -B verify.py
 for file in Code37*.lean
 do
@@ -45,13 +46,35 @@ The maximum with this core is 324 + 14 + 36 = 374. The two components give 129 �
 
 Uniform alphabet permutations and optional reversal give 48 operations. They send each of the 324-word and 363-word cores to eight distinct images, so the six operations in H are exactly the stabilizer of each core. The union of any two distinct images among these sixteen has at least 627 words. This guarantees disjointness of the completion families and forces any equivalence between completions of one core to preserve that core. No nonidentity element of H fixes a maximum completion of the 324-word core. Its family contributes 2,840,064 / 6 = 473,344 equivalence classes and 8 × 2,840,064 = 22,720,512 labeled codes. Including the first two classes gives **22,720,560 labeled codes of size 374 in 473,346 classes**. These counts describe the families certified here. The optimum over all possible codes remains open.
 
+## Separation from every other code of size at least 374
+
+The [separation check](verify_separation.py) shows that **any code of size at least 374 outside these families omits at least ten words from every one of the 22,720,560 listed completions**. For the 48 completions of the 363-word cores the minimum is at least twelve. In particular these restrictions apply to any hypothetical code of size 375. They give a local obstruction. The global maximum remains open.
+
+Here is the argument. Fix one of the two cores K. Call a word outside K free if it is compatible with every word of K. Let F be the set of free words and let a be the largest size of a compatible subset of F. The family check gives |K| + a = 374. Consider any other code meeting or exceeding this size and omitting at most r core words. Use r = 11 for the 363-word core and r = 9 for the 324-word core.
+
+Such a code must use a nonempty set X of words outside K that conflict with K. Write B for their combined neighbors in K and L for their combined neighbors in F. Only candidates with at most r neighbors in K can occur. For a fixed compatible X, keep all words of K outside B and choose the best compatible subset of F outside L. Thus the exact condition for a tie or improvement is
+
+```
+|X| - |B| ≥ a - alpha(F minus L),    |B| ≤ r,
+```
+
+where alpha denotes the maximum number of pairwise compatible words. The checker recomputes alpha by branching on whether to take a word, splitting disconnected graphs, and choosing a vertex of degree at most one whenever available. Taking a leaf is safe because its sole neighbor can be swapped out.
+
+Choose a nonempty X of minimum cardinality that meets the condition. If X contains more than one word, each affected core word must conflict with at least two words of X. Otherwise we could remove its unique neighbor and restore that core word. At least one word of X would remain. This is why the connected search can always extend at a singly covered core word. With no such word it tries all extensions adjacent to the reached core words. The search also checks the singleton case.
+
+Use the bipartite graph between X and B to define connected components. If there are several components, each must have strictly more new words than affected core words. A component with zero or negative gain could be discarded. The checker visits connected sets up to the six symmetries preserving K. For a search path with several possible next words it tries each in turn, forbidding the previous choices in later branches. Every connected candidate with the coverage property can be reached by following the first available word it contains at each step.
+
+Finally the checker takes a component with the largest number of affected core words first and tests combinations with disjoint sets of affected core words. Every later component has cost at most half the original budget. All six orientations of these components are included. The loss of free words is calculated on the union of their forbidden sets. It can only increase as more words are forbidden. A small integer table bounds further gain using only the number of core words still available to remove. The check even allows conflicts among new words from different components. This gives an upper estimate, which still falls short of a tie in every case.
+
+Uniform relabeling and reversal preserve distances, so the conclusions extend to all eight images of each core. The 374-word lists are verified in Lean. The family counts and the separation argument are checked by Python.
+
 ## Constructions with 373 words
 
-The expected last line of `verify.py` is `850984 labeled codes of size 373 in 18010 classes`. The first witness is in [Code373.lean](Code373.lean). Each subsequent file has its letter as a lowercase suffix. Search for `def words` for the explicit lists and `theorem lower_bound` for the claim. Lean checks the length, cardinality, distinctness, absence of any edit path of length below three between distinct words, and a pair at distance three. The kernel checks disjoint radius-one neighborhoods. Python independently calculates all 69,378 distances per file using the unit-cost edit recurrence.
+The expected last line of `verify.py` is `1735720 labeled codes of size 373 in 36458 classes`. The first witness is in [Code373.lean](Code373.lean). Each subsequent file has its letter as a lowercase suffix. Search for `def words` for the explicit lists and `theorem lower_bound` for the claim. Lean checks the length, cardinality, distinctness, absence of any edit path of length below three between distinct words, and a pair at distance three. The kernel checks disjoint radius-one neighborhoods. Python independently calculates all 69,378 distances per file using the unit-cost edit recurrence.
 
 ## Additional witnesses from 19 December 2026
 
-A through G are the seven constructions in the [original submission](../../evidence/dna-edit-distance-codes-short/lubensky-3/README.md). The following additional examples account for 313,856 more labeled codes in 6,649 new classes. The search used a six-element group generated by reversal and cyclic relabeling of C, G and T with A fixed. A Vulkan search selected compatible orbits. Some trials also allowed a three-word orbit under cyclic relabeling when the six-word orbit conflicted internally. An example obtained that way need only be invariant under the symbol cycle. Each core used for the count is invariant under the full six-element group. CPU replay checked the path that led to each of the listed examples. The search is heuristic. The explicit lists suffice to verify the bound independently of that search.
+A through G are the seven constructions in the [original submission](../../evidence/dna-edit-distance-codes-short/lubensky-3/README.md). The following additional examples account for 1,198,592 more labeled codes in 25,097 new classes. The search used a six-element group generated by reversal and cyclic relabeling of C, G and T with A fixed. A Vulkan search selected compatible orbits. Some trials also allowed a three-word orbit under cyclic relabeling when the six-word orbit conflicted internally. An example obtained that way need only be invariant under the symbol cycle. Each core used for the count is invariant under the full six-element group. CPU replay checked the path that led to each of the listed examples. The search is heuristic. The explicit lists suffice to verify the bound independently of that search.
 
 | Example | Core size | Completions per core | Classes | Search mode | Shuffle seed | Trial seed | Steps | Moves per tabu update |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -68,6 +91,9 @@ A through G are the seven constructions in the [original submission](../../evide
 | [R](Code373r.lean) | 367 | 64 | 14 | 270533088 | 118000000 | 1118159251 | 32,768 | 2 |
 | [S](Code373s.lean) | 373 | 1 | 1 | 270533856 | 135000000 | 1136089222 | 32,768 | 2 |
 | [T](Code373t.lean) | 340 | 24,389 | 4,097 | 270533088 | 169000000 | 169063844 | 16,384 | 2 |
+| [U](Code373u.lean) | 355 | 110,592 | 18,448 | 270533600 | 938800000 | 938816409 | 32,768 | 2 |
+
+The integrated AMD Radeon GPU found U. The CPU reproduced its 32,768 steps and all 69,378 distances. The 39 candidates available beyond its core split into twelve disjoint edges and three five-vertex components. Each edge has two maximum independent sets of size one. Each five-vertex component has three of size two. This yields 2¹² × 3³ = 110,592 completions. Their fixed counts under the six core symmetries are 110,592, 0, 48, 0, 48 and 0, giving 18,448 classes.
 
 ## What the counts mean
 
