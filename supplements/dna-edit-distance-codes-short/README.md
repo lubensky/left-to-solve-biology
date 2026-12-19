@@ -4,9 +4,17 @@
 
 This supplement to [submission 1147](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1147) gives **21 machine-checked witnesses** for E₄(7,3) ≥ 373. An independent enumerator verifies **1,735,720 labeled codes in 36,458 equivalence classes** of size 373.
 
-The question asks how many length-seven words over four symbols can be selected so that every two distinct words are at least three edits apart. Each single-character insertion, deletion and substitution costs one. See the [Left to Solve problem](https://lefttosolve.com/biology/p/dna-edit-distance-codes-short) and [Yeung's approach to prescribed symmetries](https://arxiv.org/abs/2609.39081).
+For distance three and length seven the question asks how many words over four symbols can be selected so that every two distinct words are at least three edits apart. Each single-character insertion, deletion and substitution costs one. See the [Left to Solve problem](https://lefttosolve.com/biology/p/dna-edit-distance-codes-short) and [Yeung's approach to prescribed symmetries](https://arxiv.org/abs/2609.39081).
 
-## Reproduce the checks
+## Two additional finite results
+
+**Length seven and minimum distance five.** A code with any nonidentity symmetry from common alphabet relabeling and reversal has at most 20 words. The [classification and proof](SYMMETRY75.md) give the two classes attaining 20, with 24 labeled codes in all. Neither accepts a further word, even if the added word breaks the symmetry. A size-21 code would therefore have to be asymmetric. The unrestricted size-21 question remains open here.
+
+**Length six and minimum distance three.** The [self-contained family verifier](verify120.py) counts 56,316 labeled codes of size 120 in 1,199 classes. This gives structure at the known lower bound of 120, also attained by [Yeung's example](https://abrahamyeung.com/edit-codes/codes/edit4_n6_d3_size120.txt). Each of the six specified cores, and each transformed image, admits at most 120 words in a completion. Other cores could yield larger codes.
+
+Run `python3 -I -S -B verify120.py --direct` to enumerate the completions and independently check the available words by dynamic programming. With 96 fixed words the 52 remaining candidates have 4,672 maximum independent sets of size 24. With 116 fixed words the eight candidates have 16 maximum independent sets of size four. The other four starting lists are already maximal. Distinct images of the six cores have pairwise union of size at least 184. This separates their completions. Within each core the verifier enumerates equivalence classes and checks their number a second way using stabilizer fixed-point counts.
+
+## Reproduce the distance-three checks for length seven
 
 From this directory, run the following with standard Python 3.11 or newer and Lean 4.37.0. All checks are offline. Each Lean file is self-contained and imports only Init.
 
@@ -121,4 +129,4 @@ These conditional optima apply only to codes containing one of the designated co
 
 ## Attribution
 
-Computed locally on the contributor's laptop. OpenAI Codex (GPT-6) developed and ran the search, generated the formal witnesses and prepared this supplement with the contributor's authorization. No external compute service was used for the search.
+Computed locally on the contributor's laptop. OpenAI Codex (GPT-6) and assisting OpenAI models developed and ran the searches, generated the formal witnesses and prepared this supplement with the contributor's authorization. No external compute service was used for the search.
