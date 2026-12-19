@@ -1,4 +1,4 @@
-"""Count three disjoint families of codes with 374 words by exact enumeration."""
+"""Count four disjoint families of codes with 374 words by exact enumeration."""
 from functools import lru_cache
 from itertools import combinations, permutations, product
 from pathlib import Path
@@ -240,12 +240,14 @@ def check_third(e):
 
 
 def verify():
-    a, b, c, d, e = (witness("Code374" + s + ".lean") for s in ("", "b", "c", "d", "e"))
-    images = [transformed(code, OPS) for code in (a, b, c, d, e)]
-    require([len(s) for s in images] == [24, 24, 48, 48, 48], "class sizes")
+    a, b, c, d, e, f = (witness("Code374" + s + ".lean") for s in ("", "b", "c", "d", "e", "f"))
+    images = [transformed(code, OPS) for code in (a, b, c, d, e, f)]
+    require([len(s) for s in images] == [24, 24, 48, 48, 48, 24], "class sizes")
     require(all(x.isdisjoint(y) for x, y in combinations(images, 2)), "distinct witnesses")
     require([max(len(e & v) for v in group) for group in images[:4]] == [19, 19, 17, 18],
             "fifth witness overlaps")
+    require([max(len(f & v) for v in group) for group in images[:5]] == [18, 18, 27, 27, 21],
+            "sixth witness overlaps")
     d = frozenset(image(w, ("0321", False)) for w in d)
     require(len(c & d) == 362, "alignment")
     p, x, r = check_family((a, b), 363, [(25, 42, 11, 6)], [6, 6, 0, 0, 0, 0])
@@ -257,11 +259,15 @@ def verify():
     require(min(len(i | j) for i, j in combinations(p | q, 2)) == 627, "incompatible cores")
     require((x, r, y, s) == (48, 2, 22720512, 473344), "totals")
     t, z, u = check_third(e)
-    all_images = p | q | t
-    require(len(all_images) == 24, "all core images")
+    fourth, labeled, classes = check_family((f,), 370, [(9, 12, 4, 3)], [3, 3, 0, 0, 0, 0])
+    require((labeled, classes) == (24, 1) and labeled == len(images[5]), "fourth family")
+    require(min(len(i | j) for i in fourth for j in p | q | t) == 634, "fourth unions")
+    all_images = p | q | t | fourth
+    require(len(all_images) == 32, "all core images")
     require(min(len(i | j) for i, j in combinations(all_images, 2)) == 537, "all unions")
-    require((x+y+z, r+s+u) == (24777216, 516193), "combined totals")
-    print(x+y+z, "labeled codes of size 374 in", r+s+u, "classes")
+    total, orbits = x+y+z+labeled, r+s+u+classes
+    require((total, orbits) == (24777240, 516194), "combined totals")
+    print(total, "labeled codes of size 374 in", orbits, "classes")
 
 
 if __name__ == "__main__":

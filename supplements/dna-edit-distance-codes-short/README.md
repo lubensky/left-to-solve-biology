@@ -1,6 +1,6 @@
 # Explicit quaternary edit codes with 374 and 373 words
 
-**E₄(7,3) ≥ 374.** Five Lean proofs and an independent Python check accompany [submission 1193](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1193). The five constructions have minimum distance three and belong to different equivalence classes. The [family verifier](verify_families.py) proves the existence of **24,777,216 labeled codes of size 374 in 516,193 equivalence classes**. The global maximum remains open.
+**E₄(7,3) ≥ 374.** Six Lean proofs and an independent Python check accompany [submission 1193](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1193). The six constructions have minimum distance three and belong to different equivalence classes. The [family verifier](verify_families.py) proves the existence of **24,777,240 labeled codes of size 374 in 516,194 equivalence classes**. The global maximum remains open.
 
 This supplement to [submission 1147](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1147) gives **21 machine-checked witnesses** for E₄(7,3) ≥ 373. An independent enumerator verifies **1,735,720 labeled codes in 36,458 equivalence classes** of size 373.
 
@@ -37,7 +37,7 @@ Applying the six symmetries described below to both lists gives six distinct cod
 
 ## Two more 374-word witnesses and a larger family
 
-[Code374c.lean](Code374c.lean) and [Code374d.lean](Code374d.lean) supply two further witnesses. They came from separate local GPU runs followed by CPU searches. The GPU produced two 370-word codes. Each contained 367 words in complete symmetry orbits. The CPU released eight of those orbits, allowing unrestricted replacements by individual words. The resulting 374-word codes are in two new classes. The [full verifier](verify_families.py) rechecks all five lists and counts the families below.
+[Code374c.lean](Code374c.lean) and [Code374d.lean](Code374d.lean) supply two further witnesses. They came from separate local GPU runs followed by CPU searches. The GPU produced two 370-word codes. Each contained 367 words in complete symmetry orbits. The CPU released eight of those orbits, allowing unrestricted replacements by individual words. The resulting 374-word codes are in two new classes. The [full verifier](verify_families.py) rechecks all six lists and counts the families below.
 
 For the discovery runs, the GPU trial identifiers were 1215544459 and 1357487525, respectively. Neither the original search nor its random seeds are needed to check the results.
 
@@ -66,7 +66,21 @@ These reductions decide feasibility. The counting procedure branches on the orig
 
 To test reversal, remove words incompatible with their reverse and propagate conflicts to both members of each reversal pair. The enlarged conflict graph has no independent set of size 98. A code invariant under the three-cycle has size 0 or 1 modulo three because the only fixed word is 0000000. A size of 374 has residue 2. These two tests eliminate every nonidentity stabilizer in H.
 
-The eight images of this core therefore add **2,056,656 labeled codes in 42,847 classes**. Across all three families the 24 core images have pairwise unions of at least 537 words. This proves that the totals are disjoint and any equivalence fixing a family representative must preserve its core. In total the verifier certifies **24,777,216 labeled codes of size 374 in 516,193 classes**. The unrestricted maximum remains open.
+The eight images of this core therefore add **2,056,656 labeled codes in 42,847 classes**. Across all three families the 24 core images have pairwise unions of at least 537 words. This proves that the totals are disjoint and any equivalence fixing a family representative must preserve its core. These three families together give 24,777,216 labeled codes in 516,193 classes.
+
+## A sixth witness and a fourth family
+
+[Code374f.lean](Code374f.lean) certifies a reversal-invariant example. The integrated AMD GPU found a 373-word code in trial 2256250959. The search used 2,218 valid H-orbits and 504 three-word orbits from otherwise invalid H-orbits, with 24 orbits excluded. The CPU retained 370 words in complete H-orbits and replaced the other three by four. The largest overlaps with any image of the five earlier examples are 18, 18, 27, 27 and 21 words, respectively.
+
+The intersection of the six H-images of this witness recovers the 370-word core. Its nine possible additions have twelve conflict edges. There are exactly three largest compatible subsets, each with four words.
+
+```text
+1100011 1200032 2300021 3300033
+1100011 2200022 2300013 3100032
+1200013 2200022 3100021 3300033
+```
+
+Each row is invariant under reversal. The three-cycle on 1, 2 and 3 permutes these rows transitively. The eight core images thus contribute **24 labeled codes in one class**. A union of an image of this core and an image of an earlier core contains at least 634 words. Across all four families the 32 core images have pairwise unions of at least 537 words. This proves disjointness and gives **24,777,240 labeled codes of size 374 in 516,194 classes**. These counts apply to the stated families. The unrestricted maximum remains open.
 
 ## Separation for the first two families
 
