@@ -1,4 +1,6 @@
-# Explicit quaternary edit codes with 374 and 373 words
+# Explicit quaternary edit codes of sizes 373 through 376
+
+**E₄(7,3) ≥ 376.** [Submission 1223](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1223) increases the lower bound from 374 to 376. The [376-word witness](Code376.lean) extends the [375-word witness](Code375.lean) by one word, TAAAAGA. All 70,500 unordered pairs in the larger code have distance at least three. [Eight Lean witnesses and the counting argument](CODE376.md) give **384 labeled codes of size 376 in eight equivalence classes**. Their 143,808 distinct 375-word subsets have either one or two one-word extensions. Optimality for unrestricted codes remains open.
 
 **E₄(7,3) ≥ 374.** Ten Lean proofs and an independent Python check accompany [submission 1193](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1193). The ten constructions have minimum distance three and belong to different equivalence classes. The [combined count](verify_fifth.py) establishes **31,087,512 labeled codes of size 374 in 647,661 equivalence classes**. The global maximum remains open.
 
@@ -6,9 +8,11 @@ This supplement to [submission 1147](https://github.com/lefttosolve-bio/left-to-
 
 For distance three and length seven the question asks how many words over four symbols can be selected so that every two distinct words are at least three edits apart. Each single-character insertion, deletion and substitution costs one. See the [Left to Solve problem](https://lefttosolve.com/biology/p/dna-edit-distance-codes-short) and [Yeung's approach to prescribed symmetries](https://arxiv.org/abs/2609.39081).
 
-## Two additional finite results
+## Additional finite results
 
 **Length seven and minimum distance five.** A code with any nonidentity symmetry from common alphabet relabeling and reversal has at most 20 words. The [classification and proof](SYMMETRY75.md) give the two classes attaining 20, with 24 labeled codes in all. Neither accepts a further word, even if the added word breaks the symmetry. A size-21 code would therefore have to be asymmetric. The unrestricted size-21 question remains open here.
+
+**Eight equal initial or final symbols.** The [prefix classification](PREFIX75.md) proves a maximum of 18 for length seven and distance five under this condition. It gives all 20 classes at size 18, with 960 labeled codes in all. In particular any code of size 19 or more has at most seven occurrences of each symbol at either end.
 
 **Length six and minimum distance three.** The [new separation proof](RADIUS120.md) implies that a 121-word code would omit at least nine words of every 120-word code counted here. The [self-contained family verifier](verify120.py) counts 56,316 labeled codes of size 120 in 1,199 classes. This gives structure at the known lower bound of 120, also attained by [Yeung's example](https://abrahamyeung.com/edit-codes/codes/edit4_n6_d3_size120.txt). A code containing any specified core or one of its images has at most 120 words. Other cores could yield larger codes.
 
