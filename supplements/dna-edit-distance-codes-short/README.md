@@ -1,6 +1,6 @@
 # Explicit quaternary edit codes with 374 and 373 words
 
-**E₄(7,3) ≥ 374.** Seven Lean proofs and an independent Python check accompany [submission 1193](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1193). The seven constructions have minimum distance three and belong to different equivalence classes. The [extended count](verify_extension.py) proves the existence of **30,074,328 labeled codes of size 374 in 626,550 equivalence classes**. The global maximum remains open.
+**E₄(7,3) ≥ 374.** Eight Lean proofs and an independent Python check accompany [submission 1193](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1193). The eight constructions have minimum distance three and belong to different equivalence classes. The [single-exchange count](EXCHANGES.md) proves the existence of **31,017,528 labeled codes of size 374 in 646,200 equivalence classes**. The global maximum remains open.
 
 This supplement to [submission 1147](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1147) gives **21 machine-checked witnesses** for E₄(7,3) ≥ 373. An independent enumerator verifies **1,735,720 labeled codes in 36,458 equivalence classes** of size 373.
 
@@ -20,6 +20,7 @@ From this directory, run the following with standard Python 3.11 or newer and Le
 
 ```sh
 python3 -I -S -B verify374.py
+python3 -I -S -B verify_swaps.py
 python3 -I -S -B verify_families.py
 python3 -I -S -B verify_separation.py
 python3 -I -S -B verify.py
@@ -104,6 +105,10 @@ The optional C++ checker uses the following reduction. Suppose v and u are adjac
 The remaining graph has a partition into 114 pairs and 21 triples, each a clique. The verifier checks the partition and every clique edge. It then counts independent sets by choosing at most one word from each part. A branch with fewer nonempty parts than required words is impossible. When every remaining part is needed, a part with just one available word forces that choice. With no cross edges, multiplying the factors `1 + size × x` gives the remaining counts. Otherwise the checker skips a part or selects one of its words and deletes all conflicts before recurring.
 
 The [extended count](verify_extension.py) rules out 135 additions and counts exactly **919,218** choices of 134. Reversal and the three-cycle are excluded as for the original third family. With eight images, the enlarged family gives **7,353,744 labeled codes in 153,203 classes**. This includes the earlier 276-word case. The new count replaces that contribution. The 32 core images now have pairwise unions of at least 465 words. The four families together give **30,074,328 codes in 626,550 classes**. These local maxima leave the general question of 375 open.
+
+## An eighth witness and single exchanges
+
+[Code374h.lean](Code374h.lean) omits three words of the 240-word core. The [new calculation](verify_swaps.py) increases the third family by 943,200 labeled codes and 19,650 classes. Starting anywhere in the four families counted in [the exchange proof](EXCHANGES.md), no sequence of valid single replacements can lead to a code that accepts a 375th word. This restriction leaves open improvements that change several words at once.
 
 ## Separation for the first, second and fourth families
 
