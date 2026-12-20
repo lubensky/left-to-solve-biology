@@ -1,6 +1,6 @@
 # Explicit quaternary edit codes with 374 and 373 words
 
-**E₄(7,3) ≥ 374.** Eight Lean proofs and an independent Python check accompany [submission 1193](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1193). The eight constructions have minimum distance three and belong to different equivalence classes. The [single-exchange count](EXCHANGES.md) proves the existence of **31,017,528 labeled codes of size 374 in 646,200 equivalence classes**. The global maximum remains open.
+**E₄(7,3) ≥ 374.** Ten Lean proofs and an independent Python check accompany [submission 1193](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1193). The ten constructions have minimum distance three and belong to different equivalence classes. The [combined count](verify_fifth.py) establishes **31,087,512 labeled codes of size 374 in 647,661 equivalence classes**. The global maximum remains open.
 
 This supplement to [submission 1147](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1147) gives **21 machine-checked witnesses** for E₄(7,3) ≥ 373. An independent enumerator verifies **1,735,720 labeled codes in 36,458 equivalence classes** of size 373.
 
@@ -20,7 +20,7 @@ From this directory, run the following with standard Python 3.11 or newer and Le
 
 ```sh
 python3 -I -S -B verify374.py
-python3 -I -S -B verify_swaps.py
+python3 -I -S -B verify_fifth.py --all --radius
 python3 -I -S -B verify_families.py
 python3 -I -S -B verify_separation.py
 python3 -I -S -B verify.py
@@ -109,6 +109,18 @@ The [extended count](verify_extension.py) rules out 135 additions and counts exa
 ## An eighth witness and single exchanges
 
 [Code374h.lean](Code374h.lean) omits three words of the 240-word core. The [new calculation](verify_swaps.py) increases the third family by 943,200 labeled codes and 19,650 classes. Starting anywhere in the four families counted in [the exchange proof](EXCHANGES.md), no sequence of valid single replacements can lead to a code that accepts a 375th word. The [extended proof](CHANGES.md) covers up to eight simultaneous replacements. A code of size 375 would omit at least nine words of every one of the 31,017,528 codes in this collection.
+
+## A fifth family and two further witnesses
+
+The integrated Radeon GPU found a 373-word code in trial 2853958369. In the 32,768-step search, profile 19 excluded just one of 2,218 orbits. A CPU search replaced seven words with eight to obtain [the ninth witness](Code374i.lean). A separate CPU replay reproduced the original trial and the exchange. Its distance distribution over the 69,751 unordered pairs is 7,907 at distance three, 18,155 at four, 26,134 at five, 15,177 at six and 2,378 at seven.
+
+The six images of this witness under H have 372 words in common. Releasing the three H-orbits represented by `0001121`, `0012320` and `1000213` leaves a core of 354 words. Among all 16,384 words there are exactly 43 possible additions. Their conflict graph has three four-vertex components and a 31-vertex component. The former each have three maximum independent sets of size two. The latter has 324 maximum independent sets of size 14. Consequently the largest code containing this core has 354 + 3 · 2 + 14 = 374 words and there are 3³ · 324 = 8,748 such codes.
+
+[The tenth witness](Code374j.lean) is invariant under reversal. It omits six of the original 372 common words. Of the 8,748 completions, 18 are fixed by reversal. No completion is fixed by an element of order three or six. Burnside's lemma gives (8,748 + 18) / 6 = 1,461 classes. The [verifier](verify_fifth.py) also enumerates every completion explicitly and finds six orbits of size three and 1,455 of size six under H.
+
+The eight images of the 354-word core have pairwise unions of size at least 684. A union with a core of the first four families contains at least 573 words. Even allowing three omissions from an earlier core, this rules out any overlap. The new family contributes **69,984 labeled codes in 1,461 classes**. Together with the [first four families](EXCHANGES.md) this gives **31,087,512 labeled codes in 647,661 classes**.
+
+Run `python3 -I -S -B verify_fifth.py --all --radius` to repeat the combined count and the additional separation check. The latter uses the [component search](verify_separation.py) at radius nine. It visits 712,327 connected search nodes and 146 combination nodes. Every code of size at least 374 outside this family omits at least ten words of each 354-word core. Within this family no code admits a 375th word. The [eight-exchange result for the earlier families](CHANGES.md) therefore extends to the combined collection.
 
 ## Separation for the first, second and fourth families
 

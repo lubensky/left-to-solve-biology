@@ -291,6 +291,7 @@ def verify():
     require((labeled,classes)==(31017528,646200),"totals")
     print(labeled,"labeled codes of size 374 in",classes,"classes")
     print("No word can be added. Every valid single exchange stays in the family.")
+    return labeled, classes
 
 
 if __name__=="__main__":
