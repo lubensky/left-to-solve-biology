@@ -17,7 +17,12 @@
 
 using namespace std;
 using Clock = chrono::steady_clock;
-constexpr int N=16384, K=12, MAXOLD=576;
+constexpr int N=16384, MAXOLD=576;
+#ifdef SEPARATION_ONLY
+constexpr int K=15;
+#else
+constexpr int K=12;
+#endif
 static bitset<N> near_word[N];
 static void require(bool test,const char* why){
     if(!test)throw runtime_error(why);
@@ -91,7 +96,7 @@ struct Row{
         const uint8_t* src=slots.data()+p;
 #if defined(__AVX2__)
         // Each byte computes 128 + left - number of extra old words
-        // required by this event. All values lie between 116 and 140.
+        // required by this event. All values lie between 113 and 143.
         __m256i acc=_mm256_set1_epi8(static_cast<char>(128+left));
         acc=_mm256_add_epi8(acc,_mm256_loadu_si256(reinterpret_cast<const __m256i*>(src)));
         for(int j=0;j<b;++j){
@@ -111,6 +116,7 @@ struct Row{
     }
 };
 
+#ifndef SEPARATION_ONLY
 struct Search{
     int limit=0,root=0;
     vector<int> old;
@@ -271,3 +277,4 @@ int main(int argc,char** argv){
         return 2;
     }
 }
+#endif

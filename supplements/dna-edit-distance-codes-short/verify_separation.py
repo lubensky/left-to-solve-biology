@@ -46,7 +46,48 @@ def images(words):
     return [[rank[image(w, op)] for w in words] for op in GROUP]
 
 
-def outside(core, radius):
+def connected_native(program, threads, radius, old, paid, minimum, bad, bans, consider):
+    """Run the same enumeration using byte rows in components.cpp."""
+    import subprocess
+    data = [f"{radius} {len(old)} {len(paid)}", " ".join(str(int(w, 4)) for w in old)]
+    for i, (n, w, m) in enumerate(paid):
+        data.append(" ".join(map(str, (int(w, 4), minimum[i], n, *bits(m)))))
+    result = None
+    emitted = 0
+    with subprocess.Popen([str(Path(program).resolve()), str(threads)],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as proc:
+        proc.stdin.write("\n".join(data)+"\n")
+        proc.stdin.close()
+        for line in proc.stdout:
+            op, *values = line.split()
+            require(result is None, "trailing native output")
+            if op == "done":
+                roots, result, total = map(int, values)
+                require(roots == sum(i == j for i, j in enumerate(minimum)), "root count")
+                require(total == emitted and result >= max(roots, total), "native totals")
+                continue
+            require(op == "match" and values, "native event")
+            ids = list(map(int, values))
+            used = once = blocked = lost = 0
+            for i in ids:
+                require(0 <= i < len(paid) and minimum[i] >= ids[0], "root order")
+                require(not blocked >> i & 1, "conflicting pair")
+                hit = paid[i][2]
+                if used:
+                    require(hit & (once & -once if once else used), "connected traversal")
+                once = (once & ~hit) | (hit & ~used)
+                used |= hit
+                blocked |= bad[i]
+                lost |= bans[i]
+            require(1 <= used.bit_count() <= min(len(ids), radius), "native budget")
+            require(not once or len(ids) == 1, "single blocker")
+            consider(used, lost, len(ids))
+            emitted += 1
+        require(proc.wait() == 0 and result is not None, "native exit status")
+    return result
+
+
+def outside(core, radius, target=374, program=None, threads=1, trace=None):
     started = perf_counter()
     require(1 <= radius <= 15, "radius")
     old = sorted(core)
@@ -80,7 +121,7 @@ def outside(core, radius):
     alpha = alpha_solver([conflicts(w, keys) for w in free])
     all_free = (1 << len(free))-1
     cap = alpha(all_free)
-    require(len(core)+cap == 374, "core optimum")
+    require(len(core)+cap == target, "core optimum")
     bans = [conflicts(w, keys) for _, w, _ in paid]
     keys.clear()
     units = [1 << i for i in range(len(paid))]
@@ -114,19 +155,27 @@ def outside(core, radius):
         lookup.append(([init+ones*c for c in range(radius+1)], ones << 4, shared, row))
 
     nodes, positive, neutral = 0, [], 0
+
+    def consider(used, lost, h):
+        nonlocal neutral
+        b = used.bit_count()
+        if trace is not None:
+            trace[(used, lost, h)] += 1
+        cost = cap-alpha(all_free ^ lost)
+        require(h-b < cost, "another completion found")
+        if h == b:
+            neutral += 1
+        else:
+            positive.append((b, h-b, used, lost))
+
     excluded = bytearray(len(paid))
     def visit(used, once, blocked, lost, h):
-        nonlocal nodes, neutral
+        nonlocal nodes
         nodes += 1
         b = used.bit_count()
         require(b <= radius, "blocker budget")
         if (not once or h == 1) and h >= b:
-            cost = cap-alpha(all_free ^ lost)
-            require(h-b < cost, "another completion found")
-            if h == b:
-                neutral += 1
-            else:
-                positive.append((b, h-b, used, lost))
+            consider(used, lost, h)
         # A singly covered old word needs a second neighbor. If all are
         # covered twice, any extension that keeps the component connected
         # has to touch the set already reached.
@@ -158,9 +207,12 @@ def outside(core, radius):
 
     # Each connected component may be moved by the six symmetries.
     # Choose the least possible starting index among all its images.
-    for root, mask in enumerate(block):
-        if minimum[root] == root:
-            visit(mask, mask, bad[root], bans[root], 1)
+    if program is not None:
+        nodes = connected_native(program, threads, radius, old, paid, minimum, bad, bans, consider)
+    else:
+        for root, mask in enumerate(block):
+            if minimum[root] == root:
+                visit(mask, mask, bad[root], bans[root], 1)
     print("core", len(core), "radius", radius, "connected nodes", nodes,
           "neutral", neutral, "positive", len(positive), "time", round(perf_counter()-started, 2), flush=True)
 

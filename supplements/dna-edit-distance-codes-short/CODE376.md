@@ -45,7 +45,7 @@ For each row, enumerate the 16,384 possible words and retain those at distance a
 
 The solver adds the independence numbers of disjoint components. It can take an isolated vertex or a vertex of degree one, since a maximum independent set using its only neighbor can instead use that vertex. Otherwise the solver compares the cases of taking and omitting a vertex. The counting traversal considers both cases whenever they can reach the optimum, including at a degree-one vertex. This last distinction preserves the count when several optima have the same size.
 
-The 354-word and 348-word fixed sets lead to exactly the same 48 completions. Their intersection has 354 words. Each of the 48 belongs to the orbit of one of the eight Lean witnesses under the 24 common alphabet permutations and optional reversal. The eight orbits each have 48 elements and are pairwise disjoint. Their union therefore contains **384 labeled codes in eight classes**. These counts apply to the exhibited family. A code with at least 377 words would have to omit a word from each image of the specified 348-word fixed set.
+The 354-word and 348-word fixed sets lead to exactly the same 48 completions. Their intersection has 354 words. Each of the 48 belongs to the orbit of one of the eight Lean witnesses under the 24 common alphabet permutations and optional reversal. The eight orbits each have 48 elements and are pairwise disjoint. Their union therefore contains **384 labeled codes in eight classes**. These counts apply to the exhibited family. The [component search](COMPONENTS.md) proves that any code of size at least 376 outside this family omits at least 13 words from every image of the 354-word fixed set. This applies in particular to every possible code of size 377.
 
 ## How many of their 375-word subsets can be extended in two ways?
 
@@ -54,6 +54,8 @@ Deleting one word from any of the 384 codes produces **143,808 distinct labeled 
 For each of the eight representatives, the verifier indexes the length-six deletions and each pair of masked positions by the word that owns the signature. Distinct codewords cannot share a signature. For each of the 16,384 candidate words, collect all owners of its signatures. The set of owners is exactly the set of old words within distance two, including the candidate itself if already present. An empty set would give a 377th word. If the set is a singleton, deleting that owner permits the candidate. A set of two or more owners prevents a one-word extension after any single deletion. Every allowed replacement is checked against the 384 known codes.
 
 For each resulting 375-word subset, use the least sorted image as its class key. The 376-word parents have trivial stabilizers, so each representative paired with a deleted word stands for 48 distinct labeled parent-deletion pairs. In each class of subsets this count must equal the class size times the number of extensions per subset. Summing gives 143,232 + 2 × 576 = 384 × 376.
+
+The [path calculation](PATHS.md) checks all replacements among these subsets and the maximal 375-word neighbors, including [a second Lean example](Code375b.lean). It gives eight connected components and counts their size-374 subsets.
 
 ## Discovery
 

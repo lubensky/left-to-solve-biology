@@ -2,9 +2,9 @@
 
 Consider words of length seven over a four-symbol alphabet, with minimum Levenshtein distance at least three. Let F be the collection of [31,017,528 labeled codes in 646,200 classes](EXCHANGES.md).
 
-**Every valid replacement of up to eight words of any member of F by the same number of new words remains in F. Every code of size 375 would omit at least nine words of every member of F.** This is a local restriction. The existence of a code of size 375 remains open.
+**Every valid replacement of up to nine words of any member of F by the same number of new words remains in F. Every code of size at least 375 omits at least ten words of every member of F.** This is a local restriction. [Codes of sizes 375 and 376](CODE376.md) have since been constructed.
 
-The second claim follows from the first and maximality under single additions. Suppose a larger code omits at most eight words of a reference code. Take 374 of its words including every common word. This gives another member of F, to which at least one further word could be added, a contradiction.
+The second claim follows from the first and maximality under single additions. Suppose a larger code omits at most nine words of a reference code. Take 374 of its words including every common word. This gives another member of F, to which at least one further word could be added, a contradiction.
 
 ## Reduction to the third family
 
@@ -14,7 +14,7 @@ Use just one orientation of this family and its 49 fixed parts. Closure there im
 
 ## What a closest departure would look like
 
-Among a member A in this orientation and a valid code C of size 374 outside it, minimize r = |A ∖ C|. A counterexample to the claim would have r ≤ 8. The single-exchange proof gives r ≥ 2. Write T = A ∖ C and P = C ∖ A. Both sets have size r. For each q in P let E(q) be the words of A conflicting with q. They all lie in T.
+Among a member A in this orientation and a valid code C of size 374 outside it, minimize r = |A ∖ C|. A counterexample to the claim would have r ≤ 9. The single-exchange proof gives r ≥ 2. Write T = A ∖ C and P = C ∖ A. Both sets have size r. For each q in P let E(q) be the words of A conflicting with q. They all lie in T.
 
 For each nonempty proper subset S of P, the union of its E(q) must have **strictly more than |S| words**. Otherwise remove |S| words of T covering all its conflicts, and add S. The result is a valid 374-word code strictly closer to both endpoints. Whichever side it belongs to, this contradicts minimality.
 
@@ -23,7 +23,7 @@ It follows that each new word has at least two neighbors in T. Each removed word
 ## Completing and testing a fixed part
 
 1. **Enumerate completions.** The function `support_table` verifies a partition of W into cliques and recursively picks zero or one vertex from each clique. It deletes incompatible choices and forces singletons when every remaining clique must contribute. Each completion has exactly one branch. Concatenating the branches produces one bit column for each pool word, marking the completions that contain it. The program checks the sizes, pairwise compatibility and counts. Across the 49 parts there are 1,037,118 completions in this orientation.
-2. **List possible conflicts.** For each proposed new word q outside Z, exclude completions already containing it. Begin with all its neighbors in Z. Split the remaining completion mask on each possible conflicting pool word. Retain each distinct pair (q,E) that occurs for some completion with 2 ≤ |E| ≤ 8. The same completion need not support different pairs at this stage.
+2. **List possible conflicts.** For each proposed new word q outside Z, exclude completions already containing it. Begin with all its neighbors in Z. Split the remaining completion mask on each possible conflicting pool word. Retain each distinct pair (q,E) that occurs for some completion with 2 ≤ |E| ≤ 9. The same completion need not support different pairs at this stage.
 3. **Enumerate the connected possibilities.** Start with the greatest event index to be used, ordering events by size, sorted conflict set and new word. If any old word has exactly one neighbor among the chosen events, the next event must touch the least such old word. Otherwise try all events touching the accumulated old words. In each list an earlier choice is excluded from subsequent branches until backtracking. Any qualifying final set can follow the first available choice it contains. The search rejects mutually conflicting additions and inconsistent incidences on the accumulated old words. It enforces the bound on the number of old words. Once the number of selected events equals that number, the strict subset condition rules out any larger qualifying extension. Check the degrees and every proper subset at this point.
 4. **Require a common completion.** Write Z′ = (Z ∖ T) ∪ (P ∖ W). If Z′ is already listed, every valid resulting code is counted. Otherwise intersect the columns requiring every member of T in W and excluding every new word and every one of its pool neighbors outside T. A nonempty mask is necessary and sufficient for an actual exchange of this form. There was no such departure.
 
@@ -31,7 +31,7 @@ The Python implementation packs the remaining budget into five-bit slots, one fo
 
 ## Counts and reproduction
 
-Across the nine cases the search visited 210,118,439 nodes. It produced 11,991 candidate exchanges passing the strict condition. Of these, 11,714 required the common-completion test, which rejected every one.
+Across the nine cases the search visited 1,603,538,165 nodes. It produced 49,076 candidate exchanges passing the strict condition. Of these, 48,469 required the common-completion test, which rejected every one.
 
 | Replacements | Passing the strict test | Requiring a common-completion check |
 | ---: | ---: | ---: |
@@ -42,6 +42,7 @@ Across the nine cases the search visited 210,118,439 nodes. It produced 11,991 c
 | 6 | 549 | 488 |
 | 7 | 1,980 | 1,908 |
 | 8 | 9,240 | 9,132 |
+| 9 | 37,085 | 36,755 |
 
 Run from the supplement directory. The first three commands check the previously established inputs. The fourth tests the new enumeration on small graphs. The final two commands perform the extended search.
 
@@ -51,9 +52,9 @@ python3 -I -S -B verify_separation.py
 python3 -I -S -B verify_separation.py --fourth
 python3 -I -S -B test_changes.py
 g++ -std=c++20 -O3 -march=native circuits.cpp -o circuits
-python3 -I -S -B verify_changes_native.py 8
+python3 -I -S -B verify_changes_native.py 9
 ```
 
-[The C++ program](circuits.cpp) only enumerates event sets. The [driver](verify_changes_native.py) verifies the emitted incidences, independence and strict condition in Python. For a slower search entirely in the Python standard library, use `python3 -I -S -B verify_changes.py 8` instead of the final two commands.
+[The C++ program](circuits.cpp) only enumerates event sets. The [driver](verify_changes_native.py) verifies the emitted incidences, independence and strict condition in Python. For a slower search entirely in the Python standard library, use `python3 -I -S -B verify_changes.py 9` instead of the final two commands.
 
 The command `python3 -I -S -B verify_changes_native.py 6 --compare` compares the actual exchanges and traversal counts of both implementations. At radius six they agreed on 3,904,472 visited nodes and all 771 candidates. The Python-only traversal also completed radius seven. On 180 small random graphs [the test](test_changes.py) compares the event sets with direct subset enumeration. It separately checks 401 incidence tables against all independent sets of the requested sizes.
