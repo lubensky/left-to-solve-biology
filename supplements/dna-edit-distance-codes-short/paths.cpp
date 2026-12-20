@@ -1,5 +1,7 @@
 // Enumerate maximal codes reached by one addition, deletion, or exchange.
 // Usage: paths FLOOR START CORE [LIMIT]. Input files contain digits 0..3.
+// Compile with -DQUOTIENT to identify the six images preserving CORE.
+// This requires a connected orbit of START, verified separately at floor 375.
 // A state is its exact symmetric difference from START. Hashes index the
 // table only. Vector equality decides whether a code was already visited.
 #include <algorithm>
@@ -11,6 +13,7 @@
 #include <deque>
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <stdexcept>
 #include <string>
 #include <unordered_set>
@@ -141,6 +144,53 @@ int stabilizer(const State &start, const State &changes) {
     return k;
 }
 
+#ifdef QUOTIENT
+// Pick the least of the six images, first by a numerical key and then
+// by the full sorted difference from the seed. Numerical ties are safe.
+using Keys = array<uint64_t,6>;
+array<Keys,N> imageKeys;
+Keys initialKeys{};
+array<State,6> bias;
+uint64_t mix(uint64_t a) {
+    a = (a ^ (a >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    a = (a ^ (a >> 27)) * 0x94d049bb133111ebULL;
+    return a ^ (a >> 31);
+}
+Word imageAt(int g,Word v) { return g==0 ? v : symmetries[g-1][v]; }
+void makeKeys(const State &start) {
+    for(int i=0;i<N;++i) for(int g=0;g<6;++g)
+        imageKeys[i][g] = mix(uint64_t(imageAt(g,i))+1);
+    for(int g=1;g<6;++g) {
+        State v;
+        for(Word x:start) v.push_back(imageAt(g,x));
+        sort(v.begin(),v.end());
+        set_symmetric_difference(v.begin(),v.end(),start.begin(),start.end(),back_inserter(bias[g]));
+        for(Word x:bias[g]) initialKeys[g]^=imageKeys[x][0];
+    }
+}
+Keys updated(Keys keys, const State &s) {
+    for(Word x:s) for(int g=0;g<6;++g) keys[g]^=imageKeys[x][g];
+    return keys;
+}
+State transform(int g,const State &s) {
+    if(g==0) return s;
+    State t,result;
+    t.reserve(s.size());
+    for(Word x:s) t.push_back(imageAt(g,x));
+    sort(t.begin(),t.end());
+    result.reserve(t.size()+bias[g].size());
+    set_symmetric_difference(t.begin(),t.end(),bias[g].begin(),bias[g].end(),back_inserter(result));
+    return result;
+}
+void canonical(State &s, const Keys &k) {
+    int m=int(min_element(k.begin(),k.end())-k.begin());
+    if(m==0 && count(k.begin(),k.end(),k[0])==1) return;
+    State best=transform(m,s);
+    for(int g=m+1;g<6;++g) if(k[g]==k[m]) best=min(best,transform(g,s));
+    s.swap(best);
+}
+#endif
+
 struct Choice {
     Word add;
     State lost;
@@ -167,6 +217,124 @@ vector<Choice> options(int limit) {
     return out;
 }
 
+#ifdef SUBSETS
+#ifndef QUOTIENT
+#error "Counting subsets also requires -DQUOTIENT"
+#endif
+// A key records the number of additions, stabilizer size and counts of
+// maximal supersets larger by 1, 2, 3. Count incidences by parent size.
+using Signature = array<int,5>;
+using Totals = array<uint64_t,3>;
+map<Signature,Totals> tally;
+void subsets(int floor, const State &m, const vector<Choice> &choices) {
+    const int n = int(m.size()), k = n-floor;
+    check(1<=k && k<=3,"deletion size");
+    array<int,N> pos;
+    for (int i=0;i<n;++i) pos[m[i]]=i;
+    vector<vector<const Choice*>> by(n);
+    for (const Choice &x:choices)
+        if (int(x.lost.size())<=k) by[pos[x.lost.front()]].push_back(&x);
+    struct Test {
+        State lost;
+        vector<Word> pre;
+    };
+    vector<Test> tests;
+    for (const Map &p:symmetries) {
+        State lost;
+        for (Word w:m) if (!inCode(p[w])) lost.push_back(w);
+        check(!lost.empty(),"parent stabilizer");
+        if (int(lost.size())>k) continue;
+        auto &t=tests.emplace_back(Test{lost,vector<Word>(n,N)});
+        for (Word w:m) if (inCode(p[w])) t.pre[pos[p[w]]]=w;
+    }
+    uint64_t plain=0;
+    array<Word,64> f{};
+    auto record = [&] {
+        // The first k entries of f are the sorted deleted words.
+        auto deleted = [&](Word w) { return f[0]==w || (k>1 && f[1]==w) || (k>2 && f[2]==w); };
+        int t=1;
+        for (const auto &test:tests) {
+            bool ok=true;
+            for (Word x:test.lost) if (!deleted(x)) {ok=false; break;}
+            if (!ok) continue;
+            for (int i=0;i<k;++i) {
+                Word w=test.pre[pos[f[i]]];
+                if (w!=N && !deleted(w)) {ok=false; break;}
+            }
+            t+=ok;
+        }
+        int nf=k;
+        for (int i=0;i<k;++i) for (auto x:by[pos[f[i]]]) {
+            bool ok=true;
+            for (size_t j=1;j<x->lost.size();++j)
+                if (!deleted(x->lost[j])) {ok=false; break;}
+            if (!ok) continue;
+            check(nf<64,"too many additions");
+            f[nf++]=x->add;
+        }
+        if (nf==k && t==1) {++plain; return;}
+        // Maximal cliques on the extension set have at most three vertices.
+        // Count isolated vertices, edges without a triangle, and triangles.
+        uint64_t adj[64];
+        fill_n(adj,nf,0);
+        for (int a=0;a<nf;++a) for (int b=0;b<a;++b) {
+            if (a<k || !conflict(f[a],f[b])) {
+                adj[a]|=uint64_t(1)<<b;
+                adj[b]|=uint64_t(1)<<a;
+            }
+        }
+        Signature sig{nf,t,0,0,0};
+        for (int a=0;a<nf;++a) {
+            sig[2]+=adj[a]==0;
+            uint64_t below=(uint64_t(1)<<a)-1;
+            for (auto bits=adj[a]&below;bits;bits&=bits-1) {
+                int b=countr_zero(bits);
+                auto common=adj[a]&adj[b];
+                sig[3]+=common==0;
+                for (auto tri=common&((uint64_t(1)<<b)-1);tri;tri&=tri-1) {
+                    check(!(common&adj[countr_zero(tri)]),"four compatible additions");
+                    ++sig[4];
+                }
+            }
+        }
+        check(sig[1+k]>0 && 6%t==0,"maximal incidence");
+        ++tally[sig][k-1];
+    };
+    for (int i=0;i<n;++i) {
+        f[0]=m[i];
+        if (k==1) {record(); continue;}
+        for (int j=i+1;j<n;++j) {
+            f[1]=m[j];
+            if (k==2) {record(); continue;}
+            for (int l=j+1;l<n;++l) {f[2]=m[l]; record();}
+        }
+    }
+    if (plain) {
+        Signature s{k,1,0,0,0};
+        s[1+k]=1;
+        tally[s][k-1]+=plain;
+    }
+}
+void finishSubsets(int floor) {
+    uint64_t total=0, classes=0, incidences=0;
+    for (const auto &[s,c]:tally) {
+        uint64_t sum=c[0]+c[1]+c[2], parents=s[2]+s[3]+s[4];
+        check(parents && sum*s[1]%parents==0,"incidence division");
+        uint64_t orbits=sum*s[1]/parents;
+        for (int j=0;j<3;++j) check(c[j]*s[1]==orbits*s[2+j],"incidences by size");
+        uint64_t labeled=orbits*(48/s[1]);
+        total+=labeled;
+        classes+=orbits;
+        incidences+=48*sum;
+        cout<<"type";
+        for (int x:s) cout<<' '<<x;
+        cout<<" labeled "<<labeled<<" classes "<<orbits<<'\n';
+    }
+    cout<<"extendible "<<floor<<" labeled "<<total<<" classes "<<classes
+        <<" incidences "<<incidences<<endl;
+}
+#endif
+
 int solve(int floor, const State &start, const State &core, size_t limit) {
     check(includes(start.begin(),start.end(),core.begin(),core.end()),"core subset");
     check(370<=floor && floor<=376 && int(start.size())>=floor && start.size()<=376,"sizes");
@@ -174,6 +342,10 @@ int solve(int floor, const State &start, const State &core, size_t limit) {
     for (Word x:start) { initial[x]=true; flip(x); }
     for (Word x:core) fixedPart[x]=true;
     makeMaps(core);
+#ifdef QUOTIENT
+    check(floor<=375,"this quotient requires the paths at size 375");
+    makeKeys(start);
+#endif
     unordered_set<State,Hash> seen;
     deque<const State*> queue;
     auto submit = [&](const State &s) {
@@ -188,7 +360,13 @@ int solve(int floor, const State &start, const State &core, size_t limit) {
         cout << (complete ? "complete " : "progress ") << tested << " queued " << queue.size()
              << " moves " << edges << " seconds " << chrono::duration<double>(Clock::now()-begin).count();
         for(int i=376;i>=floor;--i)
-            cout << " [" << i << " count " << bySize[i] << " core " << missing[i] << " seed " << furthest[i] << " fixed " << fixedSum[i] << "]";
+            cout << " [" << i << " count " << bySize[i] << " core " << missing[i] << " seed " << furthest[i]
+#ifdef QUOTIENT
+                 << " labeled "
+#else
+                 << " fixed "
+#endif
+                 << fixedSum[i] << "]";
         cout << endl;
     };
     State target, diff, chosen;
@@ -204,17 +382,40 @@ int solve(int floor, const State &start, const State &core, size_t limit) {
         int size = int(start.size()) + int(s.size()) - 2*removed;
         check(size>=floor && size<=376,"state size");
         ++bySize[size];
+#ifdef QUOTIENT
+        int k=stabilizer(start,s);
+        check(k>0 && 6%k==0,"group action");
+        int mult=6/k;
+        fixedSum[size]+=mult;
+        auto sk=updated(initialKeys,s);
+        State normalized=s;
+        canonical(normalized,sk);
+        check(s==normalized,"normalization");
+#else
         fixedSum[size]+=stabilizer(start,s);
+#endif
         missing[size]=max(missing[size],omitted);
         furthest[size]=max(furthest[size],removed);
         auto choices=options(size-floor+1);
+#ifdef SUBSETS
+        if (size>floor) {
+            State parent;
+            set_symmetric_difference(start.begin(),start.end(),s.begin(),s.end(),back_inserter(parent));
+            check(int(parent.size())==size && k==1,"maximal parent");
+            subsets(floor,parent,choices);
+        }
+#endif
 #ifdef BACKWARD
         reverse(choices.begin(),choices.end());
 #endif
         for (const Choice &x:choices) {
             // One greedy completion suffices. Every reachable subset on
             // this side of the edge is contained in the resulting code.
+#ifdef QUOTIENT
+            edges+=mult;
+#else
             ++edges;
+#endif
             chosen.assign(1,x.add);
             for (const Choice &y:choices) {
                 if (y.add==x.add || y.lost.size()>x.lost.size()) continue;
@@ -236,6 +437,9 @@ int solve(int floor, const State &start, const State &core, size_t limit) {
                 cout << flush;
                 return 3;
             }
+#ifdef QUOTIENT
+            canonical(target,updated(sk,diff));
+#endif
             submit(target);
         }
         setState(s,false);
@@ -243,6 +447,9 @@ int solve(int floor, const State &start, const State &core, size_t limit) {
         if (tested==1 || tested==1000 || tested%50000==0) report(false);
         if (seen.size()>limit) { report(false); return 2; }
     }
+#ifdef SUBSETS
+    finishSubsets(floor);
+#endif
     report(true);
     return 0;
 }
@@ -252,7 +459,7 @@ int main(int argc, char **argv) {
         check(argc==4 || argc==5, "usage: paths FLOOR START CORE [LIMIT]");
         auto start=readWords(argv[2]), core=readWords(argv[3]);
         setup();
-        return solve(stoi(argv[1]),start,core,argc==5 ? stoull(argv[4]) : 3000000ULL);
+        return solve(stoi(argv[1]),start,core,argc==5 ? stoull(argv[4]) : 22000000ULL);
     } catch (const std::exception &e) {
         std::cerr << "error " << e.what() << std::endl;
         return 1;
