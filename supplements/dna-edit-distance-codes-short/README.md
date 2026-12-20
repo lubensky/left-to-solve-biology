@@ -10,7 +10,7 @@ For distance three and length seven the question asks how many words over four s
 
 **Length seven and minimum distance five.** A code with any nonidentity symmetry from common alphabet relabeling and reversal has at most 20 words. The [classification and proof](SYMMETRY75.md) give the two classes attaining 20, with 24 labeled codes in all. Neither accepts a further word, even if the added word breaks the symmetry. A size-21 code would therefore have to be asymmetric. The unrestricted size-21 question remains open here.
 
-**Length six and minimum distance three.** The [self-contained family verifier](verify120.py) counts 56,316 labeled codes of size 120 in 1,199 classes. This gives structure at the known lower bound of 120, also attained by [Yeung's example](https://abrahamyeung.com/edit-codes/codes/edit4_n6_d3_size120.txt). Each of the six specified cores, and each transformed image, admits at most 120 words in a completion. Other cores could yield larger codes.
+**Length six and minimum distance three.** The [new separation proof](RADIUS120.md) implies that a 121-word code would omit at least nine words of every 120-word code counted here. The [self-contained family verifier](verify120.py) counts 56,316 labeled codes of size 120 in 1,199 classes. This gives structure at the known lower bound of 120, also attained by [Yeung's example](https://abrahamyeung.com/edit-codes/codes/edit4_n6_d3_size120.txt). A code containing any specified core or one of its images has at most 120 words. Other cores could yield larger codes.
 
 Run `python3 -I -S -B verify120.py --direct` to enumerate the completions and independently check the available words by dynamic programming. With 96 fixed words the 52 remaining candidates have 4,672 maximum independent sets of size 24. With 116 fixed words the eight candidates have 16 maximum independent sets of size four. The other four starting lists are already maximal. Distinct images of the six cores have pairwise union of size at least 184. This separates their completions. Within each core the verifier enumerates equivalence classes and checks their number a second way using stabilizer fixed-point counts.
 
@@ -108,7 +108,7 @@ The [extended count](verify_extension.py) rules out 135 additions and counts exa
 
 ## An eighth witness and single exchanges
 
-[Code374h.lean](Code374h.lean) omits three words of the 240-word core. The [new calculation](verify_swaps.py) increases the third family by 943,200 labeled codes and 19,650 classes. Starting anywhere in the four families counted in [the exchange proof](EXCHANGES.md), no sequence of valid single replacements can lead to a code that accepts a 375th word. This restriction leaves open improvements that change several words at once.
+[Code374h.lean](Code374h.lean) omits three words of the 240-word core. The [new calculation](verify_swaps.py) increases the third family by 943,200 labeled codes and 19,650 classes. Starting anywhere in the four families counted in [the exchange proof](EXCHANGES.md), no sequence of valid single replacements can lead to a code that accepts a 375th word. The [extended proof](CHANGES.md) covers up to eight simultaneous replacements. A code of size 375 would omit at least nine words of every one of the 31,017,528 codes in this collection.
 
 ## Separation for the first, second and fourth families
 
